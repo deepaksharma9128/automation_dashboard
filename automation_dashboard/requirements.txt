@@ -1,0 +1,12 @@
+streamlit
+twilio
+requests
+beautifulsoup4
+face_recognition
+dlib
+pillow
+psutil
+opencv-python
+email-validator
+transformers
+torch

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Route on Google Maps</title>
+  <style>
+    #map {
+      height: 500px;
+      width: 100%;
+      border-radius: 10px;
+    }
+    input {
+      padding: 8px;
+      margin: 8px;
+    }
+  </style>
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_API_KEY_PLACEHOLDER"></script>
+</head>
+<body>
+  <h3>Get Directions</h3>
+  <input id="destination" type="text" placeholder="Enter destination (e.g. Jaipur)">
+  <button onclick="getRoute()">Show Route</button>
+  <div id="map"></div>
+
+  <script>
+    let map, directionsService, directionsRenderer, currentLat, currentLng;
+
+    function initMap() {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          currentLat = position.coords.latitude;
+          currentLng = position.coords.longitude;
+
+          const currentLocation = new google.maps.LatLng(currentLat, currentLng);
+          directionsService = new google.maps.DirectionsService();
+          directionsRenderer = new google.maps.DirectionsRenderer();
+
+          map = new google.maps.Map(document.getElementById("map"), {
+            zoom: 7,
+            center: currentLocation,
+          });
+
+          directionsRenderer.setMap(map);
+        },
+        (error) => {
+          document.body.innerHTML += "<p>Error getting location</p>";
+        }
+      );
+    }
+
+    function getRoute() {
+      const destination = document.getElementById("destination").value;
+      if (!destination) {
+        alert("Please enter a destination.");
+        return;
+      }
+
+      const request = {
+        origin: { lat: currentLat, lng: currentLng },
+        destination: destination,
+        travelMode: 'DRIVING',
+      };
+
+      directionsService.route(request, (result, status) => {
+        if (status === 'OK') {
+          directionsRenderer.setDirections(result);
+        } else {
+          alert("Could not display directions due to: " + status);
+        }
+      });
+    }
+
+    window.onload = initMap;
+  </script>
+</body>
+</html>
